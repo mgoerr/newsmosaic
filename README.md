@@ -1,69 +1,50 @@
-# NewsMosaic – kostenloser iPhone-Newsfeed als PWA
+# NewsMosaic – RSS-Bilder, In-App-Lesemodus & X-Einbettung
 
-**Keine Abonnements, keine kostenpflichtigen APIs, keine In-App-Käufe, keine laufenden Pflichtkosten.** NewsMosaic besteht aus statischem HTML/CSS/JavaScript. Es werden keine Pakete oder API-Schlüssel für die App benötigt. Die App lässt sich über Safari auf dem iPhone zum Home-Bildschirm hinzufügen.
+Dies ist eine neue, eigenständig erstellte kostenlose Version der NewsMosaic-PWA. Der Quellcode deiner bisherigen GitHub-Version lag bei der Erstellung **nicht vor**. Daher ist dies keine direkte Änderung des bisherigen Projekts; alte Einstellungen/Quellen werden möglicherweise nicht automatisch übernommen.
 
-## Rubriken
+## Was funktioniert
 
-1. Football / NFL
-2. Weltnachrichten (optional nach Regionen filtern)
-3. Deutschland-Nachrichten
-4. Regionalnachrichten – **ein gemeinsamer Feed** für Weilerswist, Euskirchen, Nettersheim und Brühl, mit Ortsetikett auf jeder Meldung (und optionalem Ortsfilter). Nicht eindeutig zuordenbare bzw. ortsübergreifende Meldungen tragen „Gesamte Region“.
+- Vier Kategorien: Football/NFL, Welt, Deutschland, Region (Weilerswist, Euskirchen, Nettersheim, Brühl), dazu eigene Rubriken.
+- Eigene RSS-/Atom-Feeds und X-Profile hinzufügen/entfernen. Quellenvorschläge sind immer optional.
+- RSS-Nachrichten in NewsMosaic mit **Vorschaubild**, sofern das RSS/Atom-Feed eins liefert (media:thumbnail, media:content, enclosure oder img im HTML). Bei Feeds ohne Bild erscheint ein Platzhalter.
+- **Lesen ohne Weiterleitung**: Schaltfläche „In der App lesen“ öffnet die enthaltene RSS-Beschreibung oder den vollständigen Feed-Text direkt innerhalb der App. **Nicht jeder Feed bietet den Volltext**. Kurze Auszüge werden als solche kenntlich gemacht. Eine optionale Originalquelle ist separat erreichbar; die App ruft absichtlich keine ggf. urheberrechtlich geschützten vollständigen Webseiten ab.
+- X-Profile erhalten die Schaltfläche „Letzte Posts in der App ansehen“; in der App wird das **offizielle Widget von X** mit `tweetLimit: 10` angefragt. Es ist ein interaktives, fremdgesteuertes Widget, **keine garantierte Text-only-Liste**. Ob tatsächlich zehn aktuelle Beiträge angezeigt werden, kann die App ohne bezahlten Zugriff nicht prüfen. X kann Inhalte, Widgets oder den Zugriff einschränken. Es werden keine Posts aus erfundenen oder veralteten Daten ergänzt.
+- Keine bezahlten APIs, keine verpflichtenden Abos; kostenloses GitHub Pages Hosting und optional ein kostenloser Cloudflare Worker möglich (Anbieter-Limits beachten).
 
-RSS-Artikel verschiedener **freigegebener** Quellen erscheinen zusammen nach Datum, mit Original-Link. Pro Rubrik kannst du RSS-Quellen oder X-Profile selbst hinzufügen und entfernen. Die lokale Vorschlagsliste wird **erst nach Aktivierung** sichtbar; jeder Vorschlag braucht eine eigene Entscheidung **Hinzufügen** oder **Ablehnen**. Die Ablehnung wird gespeichert. **Anfangs ist keine Quelle aktiv.** Vorschläge stammen aus einem eingebauten Katalog; es gibt keine bezahlte Empfehlungs-KI.
+## Veröffentlichung auf deiner GitHub-Pages-Seite
 
-## X/Twitter: bewusst kostenlos, ohne versteckte Gebühr
+1. Entpacke die ZIP-Datei.
+2. Lade die Dateien **aus dem Hauptordner** ins Wurzelverzeichnis des GitHub-Repositories `mgoerr/newsmosaic`. `index.html` muss direkt in der Dateiliste sichtbar sein. Überschreibe ggf. Dateien mit gleichem Namen.
+3. GitHub: **Settings → Pages → Deploy from a branch → main → /(root)**. Das bleibt kostenlos, solange der gewählte Hosting-Tarif kostenlos bleibt.
+4. Rufe `https://mgoerr.github.io/newsmosaic/` auf und aktualisiere die Seite nach dem Deployment (ggf. über Safari erneut öffnen). Auf dem iPhone kann die Seite per Safari → Teilen → „Zum Home-Bildschirm“ installiert werden.
+5. **Wichtig:** Vor dem Überschreiben eine Kopie deiner alten App-Dateien und Einstellungen aufbewahren. Die neue Version verwendet den lokalen Datenspeicher `newsmosaic-v3`. Sofern deine bisherige App einen anderen Schlüssel verwendet, müssen deine bisherigen Quellen erneut hinzugefügt werden. Import/Export von neuen Einstellungen: **Optionen**.
 
-Ein automatischer, verlässlicher Abruf einzelner X-Posts ist ohne kostenpflichtige bzw. eingeschränkte X-API nicht zugesichert. Darum **gibt es keinen X-Scraper, X-Proxy, kostenpflichtigen X-API-Zugang oder automatisches Einlesen**. Stattdessen kannst du X-Profile in einer Rubrik freigeben und ihre aktuellen Posts über einen kostenlosen Profil-Link im Browser öffnen. **Sie sind keine Einzelpost-Karten im RSS-Newsfeed.** Das ist eine absichtliche, deutlich sichtbare funktionale Einschränkung zugunsten der Kostenfreiheit.
+## RSS-Feeds und CORS
 
-## Kostenlos veröffentlichen und aufs iPhone legen
+Einige Feeds erlauben direkten Abruf im Browser; viele blockieren ihn wegen CORS. Bei Fehlermeldungen kann ein optionaler **Cloudflare Worker im Free-Tarif** helfen:
 
-### Schritt 1: PWA kostenlos hosten (GitHub Pages)
+1. Erstelle bei Cloudflare ein kostenloses Konto und einen Worker.
+2. Kopiere den Inhalt von `worker.js` in den Worker und veröffentliche ihn. Der erlaubte Seiten-Ursprung ist auf `https://mgoerr.github.io` begrenzt.
+3. Kopiere die HTTPS-Workeradresse aus Cloudflare.
+4. Öffne NewsMosaic → Optionen → RSS-Abruf, füge die Workeradresse ein und speichere.
 
-1. Auf GitHub ein kostenloses Konto und ein **öffentliches** Repository, z. B. `newsmosaic`, erstellen.
-2. Den **Inhalt dieses Projektordners** (insbesondere `index.html`, `app.js`, `core.js`, `styles.css`, `sw.js`, `manifest.webmanifest` und `assets/`) direkt ins Repository-Stammverzeichnis hochladen.
-3. Auf GitHub unter `Settings → Pages → Build and deployment` als Quelle `Deploy from a branch`, Branch `main`, Ordner `/(root)` auswählen und speichern.
-4. Die veröffentlichte Seite anschließend über `https://DEIN-NAME.github.io/newsmosaic/` öffnen (Adresse hängt von GitHub-Benutzername und Repository ab). GitHub Pages unterstützt öffentliche Repositorys mit GitHub Free. Kein eigener Domainname nötig.
+Wichtig: Der Worker liest öffentliche RSS-/Atom-Feeds, keine Bezahlinhalte und keine Artikelwebseiten. Er erlaubt nur HTTPS-Domains, verhindert Weiterleitungen und limitiert die Dateigröße. Ein öffentlich erreichbarer Worker ist trotzdem nicht gleichbedeutend mit garantiertem Abruf aller Quellen; Provider können weiter blockieren. Den Worker nicht als universellen Proxy verwenden.
 
-Quelle: https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+## X/Twitter: technische und rechtliche Grenzen
 
-### Schritt 2: RSS-Zugriff (optional, aber empfohlen)
+- Die offizielle X-Web-Einbettung (`https://platform.twitter.com/widgets.js`) ist eine mögliche **kostenlose** Einbindung öffentlicher X-Timelines. Die Daten kommen dabei direkt von X. Das Widget zeigt Beiträge normalerweise samt X-Bedienelementen/Branding; es gibt keine freie Textdaten-API für eine garantierte reine Textdarstellung mit genau den letzten zehn Posts.
+- Ohne kostenpflichtige X-API und ohne vereinbarte andere Datenlizenz kann die App **keine verlässliche Abfrage der letzten zehn öffentlichen Posts als selbst gestaltete Textkarten mit überprüften Zeitstempeln** bieten. Das Widget versucht, bis zu zehn anzuzeigen; es kann leer bleiben, anders sortieren, Werbung anzeigen oder weniger als zehn Posts liefern. Das Widget ist nicht dasselbe wie eine garantierte X-API-Antwort.
+- Laut der X-Entwicklerdokumentation erfolgt API-Lesezugriff im Pay-per-Use-Modell mit vorab gekauften Credits. Temporäre „Free credits“ sind an qualifizierende Käufe oder Aufladungen gebunden und daher **kein dauerhaft kostenfreier API-Zugang**. Quellen: https://github.com/xdevplatform/docs/blob/main/x-api/getting-started/pricing.mdx und https://github.com/xdevplatform/docs/blob/main/x-api/getting-started/free-credits.mdx.
+- Die App führt bewusst **kein Scraping oder inoffizielles API-Umgehen** durch, da automatisiertes Abrufen ohne Erlaubnis gegen Plattformregeln verstoßen kann; zudem bestehen Fragen zu Nutzungs- und Urheberrechten. Ein offizielles Widget respektiert die vorgegebene Darstellung und Bedingungen von X, ist aber weiterhin Drittanbietercode. Beim Öffnen der X-Vorschau erfolgt eine Verbindung zu X; dabei können Daten wie IP-Adresse übermittelt werden. Browser-Tracking-Blocker können das Widget verhindern.
+- Posts werden weder künstlich erzeugt noch als „aktuell“ gekennzeichnet, wenn das Widget nicht geladen wird.
 
-Viele RSS-Websites erlauben keinen Abruf direkt durch fremde Browser (CORS). Für **zuverlässigeren RSS-Abruf**, ohne Geld auszugeben, kann der mitgelieferte Cloudflare Worker als kleiner RSS-Vermittler im **Workers Free**-Tarif installiert werden. Ohne Worker funktioniert die PWA ebenfalls, aber nur RSS-Quellen mit entsprechendem Browserzugriff. Es wird **kein kostenpflichtiger Ersatzdienst** verwendet und eine Überschreitung des Freikontingents kann zur Drosselung bzw. zu Fehlern führen statt kostenlos mehr Leistung zu garantieren.
+## Teststatus
 
-1. Kostenloses Cloudflare-Konto anlegen und im Dashboard **Workers & Pages → Create Worker** öffnen.
-2. Einen Worker namens z. B. `newsmosaic-rss` erstellen und seinen Code durch den gesamten Inhalt von `worker/worker.js` ersetzen.
-3. Unter Worker → `Settings → Variables and Secrets` eine **Textvariable** `ALLOWED_ORIGIN` anlegen: `https://DEIN-NAME.github.io` (ohne `/newsmosaic` und ohne `/` am Schluss). Diese Variable muss zur Domain der PWA passen. Alternativ lässt sich mit Wrangler und `worker/wrangler.toml` bereitstellen; auch dort `ALLOWED_ORIGIN` anpassen.
-4. Worker bereitstellen, die öffentliche URL kopieren (z. B. `https://newsmosaic-rss.DEIN-NAME.workers.dev`).
-5. In der PWA unter `Optionen → Eigener kostenloser RSS-Worker` diese HTTPS-URL eintragen und speichern.
-6. In `Vorschläge` die Empfehlungen einschalten, Quellen **einzeln hinzufügen** (oder ablehnen) und im jeweiligen Themenfeed `Aktualisieren` nutzen.
+34 automatisierte Logik-, Parser- und Worker-Tests wurden ausgeführt. **Kein Live-Test des X-Widgets, der Cloudflare-Ausführung, realer RSS-Endpunkte oder eines echten iPhones** war in der Erstellungsumgebung möglich. Ergebnisse hängen von aktuellen Browser- und Anbieterbedingungen ab.
 
-Es ist **kein eigenes kostenpflichtiges Hosting** nötig. Der Worker akzeptiert Browseraufrufe nur von deiner eingetragenen PWA-Origin, prüft die Form der HTTPS-Zieladresse und limitiert XML-Antworten. Die Origin-Prüfung allein ist keine Authentifizierung; technisch versierte Dritte können Browser-Header nachahmen. Der Worker ist daher kein vollständig abgesicherter Proxy: Es können weiterhin Anbieter-/DNS-Risiken bestehen. Für strengere Absicherung wäre eine feste Allowlist von RSS-Hostnamen sinnvoll. Kostenlose Quoten und Produktbedingungen können sich ändern. **Bei Erreichen eines Limits wird nicht auf einen Bezahltarif gewechselt.** Für die zugesagte Kostenfreiheit nur Gratispläne nutzen und niemals kostenpflichtige Angebote aktivieren.
+## Dateiliste
 
-Cloudflare-Preisübersicht: https://developers.cloudflare.com/workers/platform/pricing/
-
-### Schritt 3: PWA zum iPhone-Home-Bildschirm hinzufügen
-
-1. Veröffentlichte HTTPS-Adresse in **Safari auf dem iPhone** öffnen.
-2. **Teilen → Zum Home-Bildschirm** auswählen und bestätigen.
-3. Das NewsMosaic-Symbol startet die PWA wie eine App. Startoberfläche funktioniert offline, aktuelle Nachrichten benötigen Netz.
-
-Weder der App Store noch eine bezahlte Apple-Developer-Mitgliedschaft sind erforderlich. Der Upload auf die kostenlosen Dienste und die iPhone-Installation werden vom Nutzer einmalig selbst durchgeführt. Es ist derzeit keine öffentliche App-Adresse eingerichtet und keine installierbare App im App Store veröffentlicht.
-
-## Hinweise
-
-- Der Browser speichert die Freigaben, Ablehnungen und Einstellungen lokal (`localStorage`). Wird der Website-Speicher gelöscht, gehen sie verloren. Es gibt kein Konto und keine Synchronisation zwischen Geräten.
-- RSS-Artikel erscheinen nur dann, wenn die jeweilige RSS-Quelle erreichbar ist; Google-News-Suchfeeds für lokale Ortsnamen sind von Suchergebnissen abhängig. Regionaletiketten werden aus Überschriften und Beschreibungen und sonst aus dem vom Nutzer angegebenen Ort abgeleitet. Eine falsche Ortszuordnung ist möglich.
-- Beim Öffnen von Artikeln oder X-Profilen gelten die Datenschutz- und ggf. Anmeldebedingungen der jeweiligen externen Websites.
-- Die App zeigt Artikelüberschriften, Textauszüge und Links; die Nutzung externer RSS-Feeds kann jeweiligen Lizenzbedingungen unterliegen.
-- Keine Tracking-Skripte, keine Werbeskripte, keine kostenpflichtigen Webdienste und keine externen JavaScript-Bibliotheken.
-
-## Tests lokal ausführen (optional)
-
-```sh
-node --version    # >= 20
-npm test
-python3 -m http.server 8080
-# Browser: http://localhost:8080
-```
-
-Das Projekt enthält 16 automatische Tests für Freigaben, Ablehnungen, die vier Rubriken, Ortszuordnung, XML-Worker-Zugriff und Sicherheitsregeln. Die PWA-Dateien sind ohne Build-Prozess direkt unter GitHub Pages verwendbar. Ein tatsächlicher iPhone-Safari-Test war in der Entwicklungsumgebung nicht möglich.
+- `index.html`, `style.css`, `app.mjs`, `core.mjs`, `feed.mjs`: PWA-Oberfläche und RSS-/X-Anzeige.
+- `manifest.webmanifest`, `sw.js`, `icon.svg`: Installation als Web-App.
+- `worker.js`: optionaler Cloudflare-RSS-Worker; **nicht** notwendig für GitHub Pages selbst.
+- `core.test.mjs`, `feed.test.mjs`: automatisierte Tests (werden nicht für den Live-Betrieb benötigt).

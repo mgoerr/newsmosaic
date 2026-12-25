@@ -1,15 +1,6 @@
-const CACHE = 'newsmosaic-static-v1';
-const ASSETS = ['./','./index.html','./styles.css','./app.js','./core.js','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', event => {
-  event.waitUntil(Promise.all([caches.keys().then(keys => Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))),self.clients.claim()]));
-});
-self.addEventListener('fetch', event => {
-  const request=event.request;
-  if(request.method!=='GET')return;
-  const url=new URL(request.url);
-  if(url.origin!==self.location.origin)return; // RSS must never be cached as static assets.
-  event.respondWith(caches.match(request).then(cached=>cached||fetch(request)));
-});
+// Cache app shell only. Fresh RSS and X content are always fetched online.
+const VERSION='newsmosaic-shell-v3';
+const ASSETS=['./','./index.html','./style.css','./app.mjs','./core.mjs','./feed.mjs','./icon.svg','./manifest.webmanifest'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const url=new URL(req.url);if(url.origin!==self.location.origin)return;const asset=ASSETS.some(p=>new URL(p,self.registration.scope).href===url.href);if(!asset)return;event.respondWith(fetch(req).then(resp=>{if(resp.ok){const copy=resp.clone();caches.open(VERSION).then(cache=>cache.put(req,copy));}return resp;}).catch(()=>caches.match(req)));});

@@ -1,52 +1,13 @@
-import { test } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler from '../worker/worker.js';
-const env={ALLOWED_ORIGIN:'https://example.github.io'};
-const req=(url,origin=env.ALLOWED_ORIGIN,method='GET')=>new Request(url,{method,headers:{Origin:origin}});
-
-test('disallowed origin is blocked',async()=>{
-  const res=await handler.fetch(req('https://proxy.example/rss?url=https://www.bbc.co.uk/rss.xml','https://bad.invalid'),env);
-  assert.equal(res.status,403);
-  assert.notEqual(res.headers.get('Access-Control-Allow-Origin'),'https://bad.invalid');
-});
-test('HTTP feeds and private IP hosts rejected',async()=>{
-  for(const value of ['http://example.com/rss','https://127.0.0.1/feed','https://localhost/rss','https://foo.local/rss','https://10.0.0.1/rss','https://user:pass@example.com/feed']){
-    const res=await handler.fetch(req('https://proxy.example/rss?url='+encodeURIComponent(value)),env);
-    assert.equal(res.status,400, value);
-  }
-});
-test('no open proxy to arbitrary path and no X API',async()=>{
-  const res=await handler.fetch(req('https://proxy.example/api/x-posts?handle=NFL'),env);
-  assert.equal(res.status,404);
-});
-test('CORS preflight only for authorized origin',async()=>{
-  const res=await handler.fetch(req('https://proxy.example/rss',env.ALLOWED_ORIGIN,'OPTIONS'),env);
-  assert.equal(res.status,204);
-  assert.equal(res.headers.get('Access-Control-Allow-Origin'),env.ALLOWED_ORIGIN);
-});
-
-test('approved origin retrieves only RSS XML through free worker',async()=>{
-  const original=globalThis.fetch;
-  try {
-    globalThis.fetch=async(url)=>{
-      assert.equal(url,'https://feeds.example.com/news.xml');
-      return new Response('<rss version="2.0"><channel><item><title>Hallo</title></item></channel></rss>',{
-        status:200,headers:{'Content-Type':'application/rss+xml'}
-      });
-    };
-    const res=await handler.fetch(req('https://proxy.example/rss?url=https%3A%2F%2Ffeeds.example.com%2Fnews.xml'),env);
-    assert.equal(res.status,200);
-    assert.match(await res.text(),/<rss/);
-    assert.equal(res.headers.get('Access-Control-Allow-Origin'),env.ALLOWED_ORIGIN);
-  } finally {globalThis.fetch=original;}
-});
-
-test('redirect to private network is rejected',async()=>{
-  const original=globalThis.fetch;
-  try {
-    globalThis.fetch=async()=>new Response('',{status:302,headers:{Location:'https://127.0.0.1/internal'}});
-    const res=await handler.fetch(req('https://proxy.example/rss?url=https%3A%2F%2Ffeeds.example.com%2Fnews.xml'),env);
-    assert.equal(res.status,502);
-    assert.match(await res.text(),/Redirect/);
-  } finally {globalThis.fetch=original;}
-});
+import worker from './worker.js';
+const ORIGIN='https://mgoerr.github.io';
+const req=(value,origin=ORIGIN,method='GET')=>new Request(`https://rss-worker.example.workers.dev/?url=${encodeURIComponent(value)}`,{headers:{Origin:origin},method});
+test('unknown origins blocked', async()=>assert.equal((await worker.fetch(req('https://example.org/rss','https://attacker.example'))).status,403));
+test('unsafe script URLs blocked',async()=>assert.equal((await worker.fetch(req('javascript:alert(1)'))).status,400));
+test('insecure HTTP RSS target blocked',async()=>assert.equal((await worker.fetch(req('http://example.org/rss'))).status,400));
+test('localhost and IP targets blocked',async()=>{for(const x of ['https://localhost/feed','https://127.0.0.1/feed','https://[::1]/'])assert.equal((await worker.fetch(req(x))).status,400);});
+test('non-GET blocked',async()=>assert.equal((await worker.fetch(req('https://example.org/feed',ORIGIN,'POST'))).status,405));
+test('CORS preflight',async()=>{const r=await worker.fetch(req('https://example.org/feed',ORIGIN,'OPTIONS'));assert.equal(r.status,204);assert.equal(r.headers.get('Access-Control-Allow-Origin'),ORIGIN);});
+test('redirected upstream feed denied',async()=>{const original=global.fetch;global.fetch=async()=>new Response(null,{status:302,headers:{Location:'https://evil.example'}});try{assert.equal((await worker.fetch(req('https://example.org/rss'))).status,502);}finally{global.fetch=original;}});
+test('valid public RSS XML forwarded',async()=>{const original=global.fetch;global.fetch=async()=>new Response('<rss><channel/></rss>',{status:200,headers:{'Content-Type':'text/xml'}});try{const r=await worker.fetch(req('https://example.org/rss'));assert.equal(r.status,200);assert.match(await r.text(),/rss/);assert.equal(r.headers.get('Access-Control-Allow-Origin'),ORIGIN);}finally{global.fetch=original;}});

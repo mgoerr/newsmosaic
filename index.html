@@ -1,35 +1,31 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0b1321">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="NewsMosaic">
-  <meta name="description" content="Dein kostenloser Newsfeed für NFL, Welt, Deutschland und deine Region.">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css">
-  <title>NewsMosaic · Dein Newsfeed</title>
-</head>
-<body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand"><span class="brand-icon">◈</span> NewsMosaic <span class="free-badge">KOSTENLOS</span></div>
-      <button class="icon-button" id="refresh" aria-label="Nachrichten aktualisieren" title="Aktualisieren">↻</button>
-    </header>
-    <main id="app-content" tabindex="-1"></main>
-    <nav class="bottom-nav" aria-label="Hauptnavigation">
-      <button type="button" data-view="topics" class="nav-item active"><span>▦</span><small>Themen</small></button>
-      <button type="button" data-view="sources" class="nav-item"><span>◉</span><small>Quellen</small></button>
-      <button type="button" data-view="suggestions" class="nav-item"><span>✧</span><small>Vorschläge</small></button>
-      <button type="button" data-view="settings" class="nav-item"><span>⚙</span><small>Optionen</small></button>
-    </nav>
-  </div>
-  <dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
-  <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./app.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11191d"><meta name="description" content="NewsMosaic: Deine selbst gewählten Nachrichtenquellen, mit Bildern und Lesemodus.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>NewsMosaic – Deine News</title><link rel="stylesheet" href="./style.css">
+</head><body>
+<div class="app">
+<header class="top"><a class="brand" href="./" aria-label="NewsMosaic Start"><span class="diamond">◆</span> NewsMosaic <small>KOSTENLOS</small></a><button class="icon-button" id="refresh" title="Neu laden" aria-label="Feeds aktualisieren">↻</button></header>
+<main id="main">
+<section id="topics" class="view" aria-label="Nachrichten">
+  <div class="hero"><span class="eyebrow">DEINE NACHRICHTEN</span><h1 id="sectionTitle">Regionalnachrichten</h1><p id="sectionSubtitle">Weilerswist · Euskirchen · Nettersheim · Brühl</p></div>
+  <div id="categories" class="scroller" aria-label="Rubriken"></div>
+  <div class="action-row"><button class="primary" id="addSource">＋ Quelle hinzufügen</button><button id="reload" class="secondary">↻ Aktualisieren</button></div>
+  <div id="regions" class="scroller" aria-label="Orte"></div>
+  <div class="filters"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Nachrichten durchsuchen" aria-label="Nachrichten durchsuchen"></label></div>
+  <div class="feed-header"><h2>NEUESTE MELDUNGEN</h2><span id="feedCount">0 Artikel</span></div>
+  <div id="feed" class="feed" aria-live="polite"></div>
+  <p class="hint" id="feedErrors" hidden></p>
+</section>
+<section id="sources" class="view" hidden><div class="hero"><span class="eyebrow">DEINE AUSWAHL</span><h1>Quellen</h1><p>Nur ausdrücklich hinzugefügte Quellen werden geladen.</p></div><button id="addSource2" class="primary wide">＋ Quelle hinzufügen</button><div id="sourceList" class="stack"></div></section>
+<section id="suggestions" class="view" hidden><div class="hero"><span class="eyebrow">DU ENTSCHEIDEST</span><h1>Vorschläge</h1><p>Vorschläge sind niemals automatisch aktiviert. Prüfe die Quelle vor dem Hinzufügen.</p></div><div id="suggestionList" class="stack"></div></section>
+<section id="settings" class="view" hidden><div class="hero"><span class="eyebrow">EINSTELLUNGEN</span><h1>Optionen</h1></div><div class="panel"><h2>RSS-Abruf</h2><p>Viele Feeds sperren den direkten Zugriff aus dem Browser (CORS). Trage die URL deines kostenlosen RSS-Workers ein, damit diese Quellen geladen werden können.</p><label for="workerUrl">Worker-Adresse</label><input type="url" id="workerUrl" placeholder="https://dein-worker.workers.dev/"><button class="primary" id="saveWorker">Speichern</button><p class="micro">Ohne Worker wird der direkte Abruf versucht; bei CORS-Sperren kann die App keine Artikel anzeigen. Bilder werden direkt von der Quelle geladen.</p></div><div class="panel"><h2>Eigene Rubrik</h2><label for="newCategory">Name der Rubrik</label><input id="newCategory" placeholder="z. B. Technik"><button id="createCategory" class="secondary">＋ Rubrik anlegen</button></div><div class="panel"><h2>Daten sichern</h2><p>Deine Quellen und Einstellungen werden nur auf diesem Gerät gespeichert.</p><button id="exportSettings" class="secondary">Einstellungen exportieren</button><label class="import-btn secondary" for="importSettings">Einstellungen importieren</label><input type="file" id="importSettings" accept="application/json,.json" hidden></div><p class="micro">Automatische X-Post-Einbindung ist ohne bezahlte oder zusätzliche Schnittstelle nicht verfügbar. X-Konten sind deshalb nur als manuell gewählte Profillinks integriert.</p></section>
+</main>
+<nav class="bottom" aria-label="Hauptnavigation"><button data-view="topics" class="active"><span>▦</span>Themen</button><button data-view="sources"><span>◎</span>Quellen</button><button data-view="suggestions"><span>✧</span>Vorschläge</button><button data-view="settings"><span>⚙</span>Optionen</button></nav>
+</div>
+<dialog id="reader" aria-label="Artikel lesen"><div class="reader-top"><button class="back" id="closeReader">← Zurück</button><span>NEWSMOSAIC LESEN</span></div><div id="readerBody"></div></dialog>
+<dialog id="sourceDialog" aria-label="Quelle hinzufügen"><form id="sourceForm" method="dialog"><div class="reader-top"><button type="button" id="closeSource" class="back">← Zurück</button><span>NEUE QUELLE</span></div><div class="modal-content"><h2>Quelle hinzufügen</h2><label for="sourceName">Quellenname</label><input id="sourceName" required placeholder="z. B. Stadtzeitung"><label for="sourceType">Quellentyp</label><select id="sourceType"><option value="rss">RSS / Atom</option><option value="x">X / Twitter-Profil</option></select><label for="sourceUrl">RSS-Feed-URL oder X-Profil-URL</label><input id="sourceUrl" type="url" required placeholder="https://…"><label for="sourceCategory">Rubrik</label><select id="sourceCategory"></select><label for="sourceRegion">Ort (optional)</label><select id="sourceRegion"><option value="">Ohne feste Zuordnung</option><option>Weilerswist</option><option>Euskirchen</option><option>Nettersheim</option><option>Brühl</option></select><p id="sourceError" class="error" role="alert"></p><button class="primary wide" type="submit">Quelle speichern</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.mjs"></script>
+</body></html>
