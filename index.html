@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1321">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NewsMosaic">
+  <meta name="description" content="Dein kostenloser Newsfeed für NFL, Welt, Deutschland und deine Region.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>NewsMosaic · Dein Newsfeed</title>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">◈</span> NewsMosaic <span class="free-badge">KOSTENLOS</span></div>
+      <button class="icon-button" id="refresh" aria-label="Nachrichten aktualisieren" title="Aktualisieren">↻</button>
+    </header>
+    <main id="app-content" tabindex="-1"></main>
+    <nav class="bottom-nav" aria-label="Hauptnavigation">
+      <button type="button" data-view="topics" class="nav-item active"><span>▦</span><small>Themen</small></button>
+      <button type="button" data-view="sources" class="nav-item"><span>◉</span><small>Quellen</small></button>
+      <button type="button" data-view="suggestions" class="nav-item"><span>✧</span><small>Vorschläge</small></button>
+      <button type="button" data-view="settings" class="nav-item"><span>⚙</span><small>Optionen</small></button>
+    </nav>
+  </div>
+  <dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
